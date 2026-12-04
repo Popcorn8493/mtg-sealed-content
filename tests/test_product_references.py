@@ -1,5 +1,9 @@
+from pathlib import Path
 import unittest
-from scripts.reference_validator import reference_errors
+
+from scripts.reference_validator import reference_errors, validate_references
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 class ProductReferenceTests(unittest.TestCase):
@@ -57,3 +61,13 @@ class ProductReferenceTests(unittest.TestCase):
         a = ('a', 'Box')
         errors = reference_errors({a}, {a: {'sealed': [{'set': 'a', 'name': 'Box'}]}})
         self.assertIn('a/Box -> a/Box', errors[0])
+
+
+class RepositoryDataReferenceTests(unittest.TestCase):
+    def test_no_missing_or_cyclic_references(self):
+        # A bundle naming a product that is not defined anywhere in data/products
+        # should fail the unit tests, not only the later contents_validator step
+        try:
+            validate_references(REPO_ROOT)
+        except ValueError as exc:
+            self.fail(f"Broken product references in data/products:\n{exc}")

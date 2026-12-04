@@ -61,10 +61,10 @@ def reference_errors(product_names, contents):
     return errors
 
 
-def validate_references():
+def validate_references(root="."):
     product_names = set()
     contents = {}
-    for _, data in sealed_yaml.iter_sets():
+    for _, data in sealed_yaml.iter_sets(root):
         for name, entry in data['products'].items():
             key = (data['code'].lower(), name)
             product_names.add(key)
